@@ -635,3 +635,116 @@ func TestGetAllEngineSecretNames(t *testing.T) {
 		seen[s] = true
 	}
 }
+
+func TestGetEngineOption(t *testing.T) {
+	tests := []struct {
+		name        string
+		engineValue string
+		expectNil   bool
+		expectLabel string
+	}{
+		{
+			name:        "copilot engine found",
+			engineValue: "copilot",
+			expectNil:   false,
+			expectLabel: "GitHub Copilot",
+		},
+		{
+			name:        "claude engine found",
+			engineValue: "claude",
+			expectNil:   false,
+			expectLabel: "Claude",
+		},
+		{
+			name:        "codex engine found",
+			engineValue: "codex",
+			expectNil:   false,
+			expectLabel: "Codex",
+		},
+		{
+			name:        "gemini engine found",
+			engineValue: "gemini",
+			expectNil:   false,
+			expectLabel: "Gemini",
+		},
+		{
+			name:        "unknown engine returns nil",
+			engineValue: "unknown-engine",
+			expectNil:   true,
+		},
+		{
+			name:        "empty string returns nil",
+			engineValue: "",
+			expectNil:   true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := GetEngineOption(tt.engineValue)
+			if tt.expectNil {
+				if result != nil {
+					t.Errorf("GetEngineOption(%q) = %v, want nil", tt.engineValue, result)
+				}
+			} else {
+				if result == nil {
+					t.Errorf("GetEngineOption(%q) = nil, want non-nil", tt.engineValue)
+					return
+				}
+				if result.Label != tt.expectLabel {
+					t.Errorf("GetEngineOption(%q).Label = %q, want %q", tt.engineValue, result.Label, tt.expectLabel)
+				}
+				if result.Value != tt.engineValue {
+					t.Errorf("GetEngineOption(%q).Value = %q, want %q", tt.engineValue, result.Value, tt.engineValue)
+				}
+			}
+		})
+	}
+}
+
+func TestMCPServerIDString(t *testing.T) {
+	serverID := SafeOutputsMCPServerID
+	if serverID.String() != "safeoutputs" {
+		t.Errorf("MCPServerID.String() = %q, want %q", serverID.String(), "safeoutputs")
+	}
+
+	customID := MCPServerID("my-server")
+	if customID.String() != "my-server" {
+		t.Errorf("MCPServerID.String() = %q, want %q", customID.String(), "my-server")
+	}
+}
+
+func TestDocURLStringAndIsValid(t *testing.T) {
+	t.Run("String returns URL string", func(t *testing.T) {
+		docURL := DocsEnginesURL
+		if docURL.String() == "" {
+			t.Error("DocURL.String() should return non-empty string for DocsEnginesURL")
+		}
+		// Verify it starts with https://
+		if len(docURL.String()) < 8 || docURL.String()[:8] != "https://" {
+			t.Errorf("DocURL.String() = %q, expected to start with https://", docURL.String())
+		}
+	})
+
+	t.Run("IsValid returns true for non-empty DocURL", func(t *testing.T) {
+		for _, docURL := range []DocURL{DocsEnginesURL, DocsToolsURL, DocsPermissionsURL, DocsNetworkURL, DocsSandboxURL} {
+			if !docURL.IsValid() {
+				t.Errorf("DocURL.IsValid() = false for %q, want true", docURL)
+			}
+		}
+	})
+
+	t.Run("IsValid returns false for empty DocURL", func(t *testing.T) {
+		emptyURL := DocURL("")
+		if emptyURL.IsValid() {
+			t.Error("DocURL.IsValid() = true for empty URL, want false")
+		}
+	})
+
+	t.Run("empty DocURL String returns empty string", func(t *testing.T) {
+		emptyURL := DocURL("")
+		if emptyURL.String() != "" {
+			t.Errorf("DocURL.String() = %q for empty URL, want empty string", emptyURL.String())
+		}
+	})
+}

@@ -7,6 +7,122 @@ import (
 	"time"
 )
 
+func TestFormatDurationMs(t *testing.T) {
+	tests := []struct {
+		name     string
+		ms       int
+		expected string
+	}{
+		{
+			name:     "zero milliseconds",
+			ms:       0,
+			expected: "0ms",
+		},
+		{
+			name:     "999 milliseconds",
+			ms:       999,
+			expected: "999ms",
+		},
+		{
+			name:     "1000 milliseconds (exactly 1 second)",
+			ms:       1000,
+			expected: "1.0s",
+		},
+		{
+			name:     "1500 milliseconds (1.5 seconds)",
+			ms:       1500,
+			expected: "1.5s",
+		},
+		{
+			name:     "59999 milliseconds (just under 1 minute)",
+			ms:       59999,
+			expected: "60.0s",
+		},
+		{
+			name:     "60000 milliseconds (1 minute)",
+			ms:       60000,
+			expected: "1m0s",
+		},
+		{
+			name:     "90000 milliseconds (1 minute 30 seconds)",
+			ms:       90000,
+			expected: "1m30s",
+		},
+		{
+			name:     "3661000 milliseconds (61 minutes 1 second)",
+			ms:       3661000,
+			expected: "61m1s",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := FormatDurationMs(tt.ms)
+			if result != tt.expected {
+				t.Errorf("FormatDurationMs(%d) = %q, want %q", tt.ms, result, tt.expected)
+			}
+		})
+	}
+}
+
+func TestFormatDurationNs(t *testing.T) {
+	tests := []struct {
+		name     string
+		ns       int64
+		expected string
+	}{
+		{
+			name:     "zero nanoseconds returns dash",
+			ns:       0,
+			expected: "—",
+		},
+		{
+			name:     "negative nanoseconds returns dash",
+			ns:       -1,
+			expected: "—",
+		},
+		{
+			name:     "1 second in nanoseconds",
+			ns:       int64(time.Second),
+			expected: "1s",
+		},
+		{
+			name:     "2 minutes in nanoseconds",
+			ns:       int64(2 * time.Minute),
+			expected: "2m0s",
+		},
+		{
+			name:     "1 hour in nanoseconds",
+			ns:       int64(time.Hour),
+			expected: "1h0m0s",
+		},
+		{
+			name:     "500ms rounds to 1 second",
+			ns:       int64(500 * time.Millisecond),
+			expected: "1s",
+		},
+		{
+			name:     "499ms rounds to 0s",
+			ns:       int64(499 * time.Millisecond),
+			expected: "0s",
+		},
+		{
+			name:     "1 minute 30 seconds",
+			ns:       int64(90 * time.Second),
+			expected: "1m30s",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := FormatDurationNs(tt.ns)
+			if result != tt.expected {
+				t.Errorf("FormatDurationNs(%d) = %q, want %q", tt.ns, result, tt.expected)
+			}
+		})
+	}
+}
+
 func TestFormatDuration(t *testing.T) {
 	tests := []struct {
 		name     string

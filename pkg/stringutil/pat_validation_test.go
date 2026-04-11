@@ -9,6 +9,42 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestPATType_String(t *testing.T) {
+	tests := []struct {
+		name     string
+		patType  PATType
+		expected string
+	}{
+		{
+			name:     "fine-grained returns correct string",
+			patType:  PATTypeFineGrained,
+			expected: "fine-grained",
+		},
+		{
+			name:     "classic returns correct string",
+			patType:  PATTypeClassic,
+			expected: "classic",
+		},
+		{
+			name:     "oauth returns correct string",
+			patType:  PATTypeOAuth,
+			expected: "oauth",
+		},
+		{
+			name:     "unknown returns correct string",
+			patType:  PATTypeUnknown,
+			expected: "unknown",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := tt.patType.String()
+			assert.Equal(t, tt.expected, result, "PATType.String() should return correct string")
+		})
+	}
+}
+
 func TestClassifyPAT(t *testing.T) {
 	tests := []struct {
 		name     string
